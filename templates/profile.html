@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - NeuroExplorer{% endblock %}
+
+{% block content %}
+<div class="page-header-banner banner-violet">
+  <h1><span>👤</span> My Profile</h1>
+  <p>Track your progress and manage your assessment journey</p>
+</div>
+
+<div class="profile-grid">
+  <!-- Left Column -->
+  <div class="profile-card">
+    <div class="profile-avatar-circle">
+      {{ user.full_name[0]|upper if user and user.full_name else 'R' }}
+    </div>
+    <h2 class="profile-name">{{ user.full_name if user else 'rutuj kamlakar wagh' }}</h2>
+    <p class="profile-email">✉️ {{ user.email if user else 'rutujwagh@gmail.com' }}</p>
+    <p style="text-align: center; font-size: 0.8rem; color: #94a3b8; margin-top: -1rem; margin-bottom: 1.5rem;">
+      🎓 Grade: {{ user.grade_level if user and user.grade_level else '7th' }} | 🎂 Age: {{ user.age if user and user.age else '8' }} yrs
+    </p>
+
+    <h3 style="font-size: 0.95rem; text-align: center; color: #475569; margin-bottom: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;">
+      Assessment Statistics
+    </h3>
+
+    <div class="stats-grid">
+      <div class="stat-tile">
+        <div class="num">{{ stats.total }}</div>
+        <div class="label">Completed</div>
+      </div>
+      <div class="stat-tile">
+        <div class="num">{{ stats.avg_score }}%</div>
+        <div class="label">Avg Score</div>
+      </div>
+      <div class="stat-tile">
+        <div class="num">{{ stats.top_score }}%</div>
+        <div class="label">Top Score</div>
+      </div>
+      <div class="stat-tile">
+        <div class="num">{{ stats.pending }}</div>
+        <div class="label">Pending</div>
+      </div>
+    </div>
+
+    <div class="achievements-box">
+      <h4>🏆 Achievements</h4>
+      <div class="badge-item">
+        <div class="badge-icon" style="background:#10b981;">🥇</div>
+        <div>
+          <strong>First Assessment</strong>
+          <div style="font-size: 0.75rem; color: #64748b;">Completed baseline cognitive evaluation</div>
+        </div>
+      </div>
+
+      <div class="badge-item">
+        <div class="badge-icon" style="background:#f59e0b;">⭐</div>
+        <div>
+          <strong>High Achiever</strong>
+          <div style="font-size: 0.75rem; color: #64748b;">Scored 87% in overall cognitive readiness</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; margin-top: 1.5rem;" onclick="alert('Profile editor opened.');">
+      ✏️ EDIT PROFILE
+    </button>
+  </div>
+
+  <!-- Right Column -->
+  <div class="profile-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+      <h3 style="font-size:1.15rem; color:#1e293b; display:flex; align-items:center; gap:0.5rem;">
+        📈 Your Learning Journey
+      </h3>
+      <span style="font-size:0.8rem; color:#64748b;">Progress across cognitive areas</span>
+    </div>
+
+    <div style="height: 200px; margin-bottom: 1.75rem;">
+      <canvas id="journeyChart"></canvas>
+    </div>
+
+    <div class="recommendations-box">
+      <h4>💡 Personalized Recommendations</h4>
+      <ol>
+        <li><strong>Sustained Attention:</strong> Maintain structured 15-minute focus intervals with brief 2-minute visual breaks.</li>
+        <li><strong>Visual Memory:</strong> Practice sequence-matching puzzles 3 times weekly to strengthen working memory retention.</li>
+        <li><strong>Processing Speed:</strong> Continue rapid object classification drills to build on cognitive strengths.</li>
+      </ol>
+    </div>
+
+    <div style="margin-bottom: 1.75rem;">
+      <h4 style="font-size: 0.95rem; color: #1e293b; margin-bottom: 0.75rem; display:flex; align-items:center; gap:0.4rem;">
+        🕒 Recent Activity
+      </h4>
+      <div style="background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0; padding:0.85rem 1rem; margin-bottom:0.5rem; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <span style="font-size:0.85rem; font-weight:600; color:#1e293b;">Assessment Completed (ID: NE-000002)</span>
+          <div style="font-size:0.75rem; color:#64748b;">All 4 modules evaluated • Duration 11 mins</div>
+        </div>
+        <a href="{{ url_for('report') }}" style="color:#4f46e5; font-size:0.85rem; font-weight:600; text-decoration:none;">View Report →</a>
+      </div>
+
+      <div style="background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0; padding:0.85rem 1rem; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <span style="font-size:0.85rem; font-weight:600; color:#1e293b;">Profile Accessed</span>
+          <div style="font-size:0.75rem; color:#64748b;">Cognitive profile refreshed</div>
+        </div>
+        <span style="font-size:0.75rem; color:#94a3b8;">Today</span>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:1rem;">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-primary" style="flex:1;">
+        ✨ NEW ASSESSMENT
+      </a>
+      <a href="{{ url_for('dashboard') }}" class="btn" style="flex:1; background:#f1f5f9; color:#1e293b; border:1px solid #cbd5e1;">
+        🏠 DASHBOARD
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const ctx = document.getElementById('journeyChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Session 1', 'Session 2', 'Session 3', 'Session 4 (Latest)'],
+      datasets: [{
+        label: 'Cognitive Score',
+        data: [68, 74, 81, 87],
+        borderColor: '#6366f1',
+        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+        fill: true,
+        tension: 0.35,
+        pointBackgroundColor: '#4f46e5',
+        pointRadius: 5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: {
+          min: 50,
+          max: 100,
+          ticks: { stepSize: 10 }
+        }
+      }
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block title %}NeuroExplorer Professional ADHD Assessment Report{% endblock %}
+
+{% block content %}
+<div class="report-frame" id="printableReport">
+  <h1 class="report-main-title">NeuroExplorer Professional ADHD<br>Assessment Report</h1>
+
+  <!-- Assessment Information Table -->
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th colspan="2">ASSESSMENT INFORMATION</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="td-label">Child Name:</td>
+        <td class="td-val">{{ user.full_name if user else 'rutuj kamlakar wagh' }}</td>
+      </tr>
+      <tr>
+        <td class="td-label">Age:</td>
+        <td class="td-val">{{ user.age if user else '8' }} years</td>
+      </tr>
+      <tr>
+        <td class="td-label">Grade Level:</td>
+        <td class="td-val">{{ user.grade_level if user and user.grade_level else '7th' }}</td>
+      </tr>
+      <tr>
+        <td class="td-label">School:</td>
+        <td class="td-val">{{ user.school_name if user and user.school_name else 'Not specified' }}</td>
+      </tr>
+      <tr>
+        <td class="td-label">Assessment Date:</td>
+        <td class="td-val">{{ assessment.assessment_date if assessment else '2025-10-02 06:38:58' }}</td>
+      </tr>
+      <tr>
+        <td class="td-label">Session Duration:</td>
+        <td class="td-val">{{ assessment.session_duration_minutes if assessment else '11' }} minutes</td>
+      </tr>
+      <tr>
+        <td class="td-label">Assessment ID:</td>
+        <td class="td-val"><strong>{{ assessment.assessment_code if assessment else 'NE-000002' }}</strong></td>
+      </tr>
+      <tr>
+        <td class="td-label">Report Generated:</td>
+        <td class="td-val">{{ assessment.report_generated_date if assessment else '2025-10-11 15:55:19' }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Sub Header for Charts -->
+  <div style="text-align: center; margin-bottom: 1.5rem; font-weight: 700; color: #1e293b; font-size: 1.15rem;">
+    NeuroExplorer Professional ADHD Assessment Report
+  </div>
+
+  <!-- 6 Visual Charts Grid -->
+  <div class="charts-grid">
+    <!-- Chart 1: Individual Assessment Scores -->
+    <div class="chart-card">
+      <h4>Individual Assessment Scores</h4>
+      <div style="height: 180px;">
+        <canvas id="scoresBarChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Chart 2: Cognitive Profile Radar -->
+    <div class="chart-card">
+      <h4>Cognitive Profile Radar</h4>
+      <div style="height: 180px;">
+        <canvas id="radarChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Chart 3: Overall Performance Gauge -->
+    <div class="chart-card">
+      <h4>Overall Performance</h4>
+      <div class="gauge-container">
+        <div style="width: 80%; background:#e2e8f0; height:14px; border-radius:7px; overflow:hidden; margin-bottom:1rem;">
+          <div style="width: {{ overall }}%; height:100%; background:#10b981; border-radius:7px;"></div>
+        </div>
+        <div class="gauge-val">{{ overall }}%</div>
+        <div class="gauge-lbl">Overall Score</div>
+      </div>
+    </div>
+
+    <!-- Chart 4: Score Distribution -->
+    <div class="chart-card">
+      <h4>Score Distribution</h4>
+      <div style="height: 180px;">
+        <canvas id="distributionDonutChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Chart 5: Performance vs Expected -->
+    <div class="chart-card">
+      <h4>Performance vs Expected</h4>
+      <div style="height: 180px;">
+        <canvas id="expectedBarChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Chart 6: Score Progression -->
+    <div class="chart-card">
+      <h4>Score Progression</h4>
+      <div style="height: 180px;">
+        <canvas id="progressionChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assessment Summary Box -->
+  <div class="report-summary-box">
+    <h4>ASSESSMENT SUMMARY</h4>
+    <div class="report-summary-line">
+      <strong>STRENGTHS:</strong> {{ strengths|join(', ') }}
+    </div>
+    <div class="report-summary-line">
+      <strong>AREAS FOR IMPROVEMENT:</strong> {{ improvements|join(', ') }}
+    </div>
+    <div class="report-summary-line" style="margin-top: 0.5rem; color: #0369a1;">
+      <strong>OVERALL PERFORMANCE:</strong> Above Average Performance
+    </div>
+  </div>
+
+  <!-- Action Controls -->
+  <div class="report-actions">
+    <button class="btn btn-primary" onclick="window.print()" style="width:auto; padding:0.65rem 1.75rem;">
+      🖨️ Print / Save PDF
+    </button>
+    <a href="{{ url_for('dashboard') }}" class="btn" style="width:auto; background:#f1f5f9; color:#1e293b; border:1px solid #cbd5e1; padding:0.65rem 1.75rem;">
+      🏠 Dashboard
+    </a>
+    <a href="{{ url_for('profile') }}" class="btn" style="width:auto; background:#f1f5f9; color:#1e293b; border:1px solid #cbd5e1; padding:0.65rem 1.75rem;">
+      👤 My Profile
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const mem = {{ assessment.memory_score if assessment else 12 }};
+  const att = {{ assessment.attention_score if assessment else 22 }};
+  const per = {{ assessment.perception_score if assessment else 25 }};
+  const log = {{ assessment.logic_score if assessment else 22 }};
+
+  // 1. Individual Assessment Scores (Bar Chart)
+  new Chart(document.getElementById('scoresBarChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Memory', 'Attention', 'Perception', 'Logic'],
+      datasets: [{
+        data: [mem, att, per, log],
+        backgroundColor: ['#e11d48', '#0284c7', '#f59e0b', '#10b981'],
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { min: 0, max: 25, ticks: { stepSize: 5 } }
+      }
+    }
+  });
+
+  // 2. Cognitive Profile Radar
+  new Chart(document.getElementById('radarChart'), {
+    type: 'radar',
+    data: {
+      labels: ['Attention', 'Memory', 'Logic', 'Perception'],
+      datasets: [{
+        label: 'Cognitive Index',
+        data: [att * 4, mem * 4, log * 4, per * 4],
+        backgroundColor: 'rgba(59, 130, 246, 0.25)',
+        borderColor: '#2563eb',
+        pointBackgroundColor: '#1d4ed8'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        r: { min: 0, max: 100, ticks: { display: false } }
+      }
+    }
+  });
+
+  // 4. Score Distribution Donut Chart
+  new Chart(document.getElementById('distributionDonutChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Memory', 'Attention', 'Perception', 'Logic'],
+      datasets: [{
+        data: [mem, att, per, log],
+        backgroundColor: ['#e11d48', '#0284c7', '#f59e0b', '#10b981']
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 9 } } } }
+    }
+  });
+
+  // 5. Performance vs Expected
+  new Chart(document.getElementById('expectedBarChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Memory', 'Attention', 'Perception', 'Logic'],
+      datasets: [
+        {
+          label: 'Scores',
+          data: [mem, att, per, log],
+          backgroundColor: ['#e11d48', '#0284c7', '#f59e0b', '#10b981'],
+          borderRadius: 3
+        },
+        {
+          label: 'Expected',
+          data: [18, 18, 18, 18],
+          backgroundColor: '#94a3b8',
+          borderRadius: 3
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 9 } } } },
+      scales: {
+        y: { min: 0, max: 25, ticks: { stepSize: 5 } }
+      }
+    }
+  });
+
+  // 6. Score Progression Chart
+  new Chart(document.getElementById('progressionChart'), {
+    type: 'scatter',
+    data: {
+      datasets: [{
+        label: 'Progression',
+        data: [{ x: 1, y: {{ overall }} }],
+        backgroundColor: '#2563eb',
+        pointRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          ticks: {
+            callback: (val) => val === 1 ? 'Current' : ''
+          },
+          min: 0,
+          max: 2
+        },
+        y: { min: 0, max: 100, ticks: { stepSize: 20 } }
+      }
+    }
+  });
+</script>
+{% endblock %}

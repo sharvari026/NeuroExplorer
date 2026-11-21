@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}Cognitive Assessment Dashboard - NeuroExplorer{% endblock %}
+
+{% block content %}
+<div class="page-header-banner banner-purple">
+  <h1><span>🚀</span> Ready for Your Cognitive Challenge?</h1>
+  <p>Choose a test to show off your amazing brain skills!</p>
+</div>
+
+<!-- Progress tracker -->
+<div class="dashboard-progress">
+  <div class="progress-info">
+    <span>Assessment Progress</span>
+    <span>{{ completed_tests }} of 4 tests completed</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-bar-fill" style="width: {{ (completed_tests / 4) * 100 }}%;"></div>
+  </div>
+</div>
+
+<!-- How Your Assessment Works -->
+<div class="how-it-works-card">
+  <h2 class="how-it-works-title"><span>ℹ️</span> How Your Assessment Works</h2>
+  <div class="steps-grid">
+    <div class="step-item">
+      <div class="step-bubble">1</div>
+      <h4>Choose a Test</h4>
+      <p>Select any cognitive domain to begin your challenge</p>
+    </div>
+    <div class="step-item">
+      <div class="step-bubble">2</div>
+      <h4>Follow Instructions</h4>
+      <p>Read instructions carefully to perform your best</p>
+    </div>
+    <div class="step-item">
+      <div class="step-bubble">3</div>
+      <h4>Complete All Tests</h4>
+      <p>Finish all 4 modules at your pace</p>
+    </div>
+    <div class="step-item">
+      <div class="step-bubble">4</div>
+      <h4>Get Results</h4>
+      <p>Receive comprehensive insights, percentiles, and recommendations</p>
+    </div>
+  </div>
+</div>
+
+<!-- 4 Test Modules Grid -->
+<div class="tests-grid">
+  <!-- 1. Memory Challenge -->
+  <div class="test-card card-pink">
+    <div class="test-card-header">
+      <h3>Memory Challenge</h3>
+      <div class="test-card-icon">🧠</div>
+    </div>
+    <div class="test-card-body">
+      <p class="test-desc">
+        Watch pattern sequences and remember their complex form from memory. Test your ability to remember and recall visual information.
+      </p>
+      <ul class="test-features">
+        <li>Pattern recognition tests</li>
+        <li>Sequenced memory challenges</li>
+        <li>Adaptive difficulty levels</li>
+        <li>Visual memory assessment</li>
+      </ul>
+      <div class="test-meta-stats">
+        <div class="meta-item">
+          <strong>15</strong> questions
+        </div>
+        <div class="meta-item">
+          <strong>5</strong> minutes
+        </div>
+        <div class="meta-item">
+          <strong>★★★</strong> Difficulty
+        </div>
+      </div>
+      <a href="{{ url_for('test_memory') }}" class="btn-test btn-pink">
+        ▶ START MEMORY TEST
+      </a>
+    </div>
+  </div>
+
+  <!-- 2. Attention Focus -->
+  <div class="test-card card-blue">
+    <div class="test-card-header">
+      <h3>Attention Focus</h3>
+      <div class="test-card-icon">🎯</div>
+    </div>
+    <div class="test-card-body">
+      <p class="test-desc">
+        Focus on targets while ignoring distractions. Measure your ability to sustain attention and resist distractors.
+      </p>
+      <ul class="test-features">
+        <li>Multi-round challenges</li>
+        <li>Reaction time tracking</li>
+        <li>Distraction resistance</li>
+        <li>Color-based targets</li>
+      </ul>
+      <div class="test-meta-stats">
+        <div class="meta-item">
+          <strong>3</strong> rounds
+        </div>
+        <div class="meta-item">
+          <strong>4</strong> minutes
+        </div>
+        <div class="meta-item">
+          <strong>★★★</strong> Difficulty
+        </div>
+      </div>
+      <a href="{{ url_for('test_attention') }}" class="btn-test btn-blue">
+        ▶ START ATTENTION TEST
+      </a>
+    </div>
+  </div>
+
+  <!-- 3. Visual Perception -->
+  <div class="test-card card-orange">
+    <div class="test-card-header">
+      <h3>Visual Perception</h3>
+      <div class="test-card-icon">👁️</div>
+    </div>
+    <div class="test-card-body">
+      <p class="test-desc">
+        Analyze patterns and solve visual puzzles. Assess your ability to process and interpret visual information accurately.
+      </p>
+      <ul class="test-features">
+        <li>Pattern completion tasks</li>
+        <li>Visual puzzle solving</li>
+        <li>Shape recognition</li>
+        <li>Spatial reasoning</li>
+      </ul>
+      <div class="test-meta-stats">
+        <div class="meta-item">
+          <strong>20</strong> questions
+        </div>
+        <div class="meta-item">
+          <strong>6</strong> minutes
+        </div>
+        <div class="meta-item">
+          <strong>★★★</strong> Difficulty
+        </div>
+      </div>
+      <a href="{{ url_for('test_perception') }}" class="btn-test btn-orange">
+        ▶ START PERCEPTION TEST
+      </a>
+    </div>
+  </div>
+
+  <!-- 4. Logic & Reasoning -->
+  <div class="test-card card-green">
+    <div class="test-card-header">
+      <h3>Logic & Reasoning</h3>
+      <div class="test-card-icon">🧩</div>
+    </div>
+    <div class="test-card-body">
+      <p class="test-desc">
+        Solve complex puzzles and logical problems. Evaluate your reasoning abilities and problem-solving skills.
+      </p>
+      <ul class="test-features">
+        <li>Number sequences</li>
+        <li>Logical analogies</li>
+        <li>Mathematical reasoning</li>
+        <li>Pattern analysis</li>
+      </ul>
+      <div class="test-meta-stats">
+        <div class="meta-item">
+          <strong>18</strong> problems
+        </div>
+        <div class="meta-item">
+          <strong>8</strong> minutes
+        </div>
+        <div class="meta-item">
+          <strong>★★★</strong> Difficulty
+        </div>
+      </div>
+      <a href="{{ url_for('test_logic') }}" class="btn-test btn-green-solid">
+        ▶ START LOGIC TEST
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Complete All Banner -->
+<div class="complete-all-card">
+  <h3>🏆 Complete All Tests for Your Full Report</h3>
+  <p>
+    Take all four cognitive assessments to receive a comprehensive analysis of your cognitive profile, complete with actionable recommendations and detailed clinical metrics.
+  </p>
+  <div style="margin-top: 1rem; font-size: 0.85rem; opacity: 0.9;">
+    ⏱️ Total estimated time: 20-25 minutes
+  </div>
+  <div style="margin-top: 1.25rem;">
+    <a href="{{ url_for('report') }}" class="btn" style="display:inline-block; width:auto; background:white; color:#0f766e; padding:0.65rem 1.75rem; border-radius:30px; font-weight:700;">
+      📊 View ADHD Clinical Report
+    </a>
+  </div>
+</div>
+{% endblock %}
